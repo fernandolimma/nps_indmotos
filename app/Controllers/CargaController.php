@@ -8,6 +8,7 @@ use App\Core\View;
 use App\Models\ClienteOS;
 use App\Models\Configuracao;
 use App\Services\EvolutionApi;
+use App\Services\EmpresaPlanilhaValidator;
 use App\Services\WhatsappDispatcher;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PHPMailer\PHPMailer\PHPMailer;
@@ -71,9 +72,14 @@ class CargaController extends Controller
 
         try {
             $config = $this->configuracao->get();
+            $codigoEmpresa = trim((string) ($config['codigo_empresa'] ?? ''));
+            if ($codigoEmpresa === '') {
+                throw new \RuntimeException('Configure o código da empresa em Configurações antes de importar a planilha.');
+            }
             $spreadsheet = IOFactory::load($file['tmp_name']);
             $worksheet = $spreadsheet->getActiveSheet();
             $rows = $worksheet->toArray();
+            EmpresaPlanilhaValidator::validate($rows, $codigoEmpresa);
             
             $headers = array_shift($rows);
             $headerMap = [
@@ -90,7 +96,7 @@ class CargaController extends Controller
             $optOut = new \App\Models\WhatsappOptOut();
             
             foreach ($rows as $row) {
-                if (empty($row[array_search('Nº O.S.', $headers)])) continue;
+                if (empty($row[3])) continue;
 
                 $data = [];
                 foreach ($headers as $index => $header) {
@@ -296,7 +302,7 @@ class CargaController extends Controller
         if ($cancelados > 0) {
             Session::flash('success', "Envios não realizados cancelados em $cancelados registro(s). Os dados foram preservados.");
         } else {
-            Session::flash('error', 'Nenhum envio com status não enviado foi encontrado para cancelar.');
+            Session::flash('error', 'Nenhum envio não realizado ou com erro foi encontrado para cancelar.');
         }
 
         $this->redirect('/carga');

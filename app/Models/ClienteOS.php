@@ -143,7 +143,8 @@ class ClienteOS
     {
         $result = $this->db->fetchOne(
             "SELECT COUNT(*) AS total FROM clientes_os
-             WHERE status_email = 'nao_enviado' OR status_whatsapp = 'nao_enviado'"
+             WHERE status_email IN ('nao_enviado', 'retornado_erro')
+                OR status_whatsapp IN ('nao_enviado', 'retornado_erro')"
         );
         return (int) $result['total'];
     }
@@ -152,9 +153,10 @@ class ClienteOS
     {
         return $this->db->query(
             "UPDATE clientes_os
-             SET status_email = CASE WHEN status_email = 'nao_enviado' THEN 'cancelado_envio' ELSE status_email END,
-                 status_whatsapp = CASE WHEN status_whatsapp = 'nao_enviado' THEN 'cancelado_envio' ELSE status_whatsapp END
-             WHERE status_email = 'nao_enviado' OR status_whatsapp = 'nao_enviado'"
+             SET status_email = CASE WHEN status_email IN ('nao_enviado', 'retornado_erro') THEN 'cancelado_envio' ELSE status_email END,
+                 status_whatsapp = CASE WHEN status_whatsapp IN ('nao_enviado', 'retornado_erro') THEN 'cancelado_envio' ELSE status_whatsapp END
+             WHERE status_email IN ('nao_enviado', 'retornado_erro')
+                OR status_whatsapp IN ('nao_enviado', 'retornado_erro')"
         )->rowCount();
     }
 
@@ -304,7 +306,8 @@ class ClienteOS
             "SELECT COUNT(*) AS total
              FROM clientes_os
              WHERE MONTH(data_importacao) = ?
-               AND YEAR(data_importacao) = ?",
+               AND YEAR(data_importacao) = ?
+               AND (status_email = 'enviado' OR status_whatsapp = 'enviado')",
             [date('m'), date('Y')]
         );
 

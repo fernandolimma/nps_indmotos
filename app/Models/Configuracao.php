@@ -18,6 +18,7 @@ class Configuracao
     {
         $columns = [
             'logo_path' => "VARCHAR(255) NULL AFTER nome_remetente",
+            'codigo_empresa' => 'VARCHAR(100) NULL AFTER nome_remetente',
             'evolution_enabled' => 'BOOLEAN NOT NULL DEFAULT FALSE AFTER dias_validade',
             'evolution_url' => 'VARCHAR(500) NULL AFTER evolution_enabled',
             'evolution_instance' => 'VARCHAR(255) NULL AFTER evolution_url',

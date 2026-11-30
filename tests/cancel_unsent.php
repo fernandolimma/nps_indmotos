@@ -25,9 +25,12 @@ $clientes = new ClienteOS();
 $cases = [
     ['nao_enviado', 'nao_enviado', 'pendente', 'cancelado_envio', 'cancelado_envio'],
     ['enviado', 'nao_enviado', 'pendente', 'enviado', 'cancelado_envio'],
-    ['nao_enviado', 'retornado_erro', 'pendente', 'cancelado_envio', 'retornado_erro'],
-    ['retornado_erro', 'enviado', 'pendente', 'retornado_erro', 'enviado'],
+    ['nao_enviado', 'retornado_erro', 'pendente', 'cancelado_envio', 'cancelado_envio'],
+    ['retornado_erro', 'enviado', 'pendente', 'cancelado_envio', 'enviado'],
     ['nao_enviado', 'nao_disponivel', 'respondido', 'cancelado_envio', 'nao_disponivel'],
+    ['retornado_erro', 'retornado_erro', 'pendente', 'cancelado_envio', 'cancelado_envio'],
+    ['enviado', 'nao_disponivel', 'pendente', 'enviado', 'nao_disponivel'],
+    ['cancelado_envio', 'retornado_erro', 'pendente', 'cancelado_envio', 'cancelado_envio'],
 ];
 foreach ($cases as $index => [$email, $whatsapp, $resposta]) {
     $db->query(
@@ -37,7 +40,7 @@ foreach ($cases as $index => [$email, $whatsapp, $resposta]) {
 }
 $db->query('INSERT INTO respostas (id, cliente_os_id) VALUES (1, 5)');
 
-if ($clientes->countUnsentNotifications() !== 4 || $clientes->cancelUnsentNotifications() !== 4) {
+if ($clientes->countUnsentNotifications() !== 7 || $clientes->cancelUnsentNotifications() !== 7) {
     throw new RuntimeException('Quantidade de registros cancelados incorreta.');
 }
 foreach ($cases as $index => [, , , $email, $whatsapp]) {
@@ -51,7 +54,13 @@ if ($clientes->countUnsentNotifications() !== 0 || $clientes->cancelUnsentNotifi
     throw new RuntimeException('Cancelamento repetido ou preservação de respostas incorretos.');
 }
 $pending = $clientes->getPendingNotifications();
-if (array_column($pending, 'id') !== [3, 4] || $clientes->getWhatsappPending() !== [['id' => 3]]) {
+if ($pending !== [] || $clientes->getWhatsappPending() !== []) {
     throw new RuntimeException('Canais cancelados não devem entrar na fila de envio.');
+}
+$db->query("INSERT INTO clientes_os (status_email, status_whatsapp, data_importacao) VALUES
+    ('enviado', 'enviado', CURRENT_TIMESTAMP),
+    ('enviado', 'enviado', DATE_SUB(CURRENT_DATE - INTERVAL (DAY(CURRENT_DATE) - 1) DAY, INTERVAL 1 DAY))");
+if ($clientes->countMesAtual() !== 4) {
+    throw new RuntimeException('O total mensal deve contar apenas pesquisas enviadas, uma vez por registro.');
 }
 echo "Cancelamento e migração: OK\n";

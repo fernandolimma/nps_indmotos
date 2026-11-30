@@ -28,7 +28,7 @@
                         <label for="arquivo" class="form-label">Arquivo Excel (.xlsx)</label>
                         <input type="file" class="form-control" id="arquivo" name="arquivo" accept=".xlsx" required>
                         <div class="form-text">
-                            Colunas necessárias: Tipo O.S., Nº O.S., Data Conclusão, Modelo, Pessoa, E-mail Pessoa. Para envio por WhatsApp, inclua Telefone Celular com DDD.
+                            A coluna B deve se chamar Empresa e conter o código configurado nas linhas com Nº O.S. na coluna D. Colunas necessárias: Tipo O.S., Nº O.S., Data Conclusão, Modelo, Pessoa, E-mail Pessoa. Para envio por WhatsApp, inclua Telefone Celular com DDD.
                         </div>
                     </div>
                     <button type="submit" class="btn btn-primary">Importar</button>
@@ -69,7 +69,7 @@
                         <button
                             type="submit"
                             class="btn btn-outline-danger w-100"
-                            onclick="return confirm('Deseja cancelar os envios de e-mail e WhatsApp com status não enviado? Os registros serão preservados e envios já iniciados poderão ser concluídos.')"
+                            onclick="return confirm('Deseja cancelar os envios de e-mail e WhatsApp com status não enviado ou com erro? Os registros serão preservados e envios já iniciados poderão ser concluídos.')"
                         >
                             Cancelar Envios Não Realizados
                         </button>

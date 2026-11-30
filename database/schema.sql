@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS configuracoes (
     smtp_senha VARCHAR(255) NOT NULL,
     email_remetente VARCHAR(255) NOT NULL,
     nome_remetente VARCHAR(255) NOT NULL,
+    codigo_empresa VARCHAR(100) NULL,
     logo_path VARCHAR(255) NULL,
     dias_validade INT NOT NULL DEFAULT 7,
     evolution_enabled BOOLEAN NOT NULL DEFAULT FALSE,

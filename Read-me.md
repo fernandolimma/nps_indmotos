@@ -14,19 +14,21 @@ Aplicação web em PHP para importar ordens de serviço (OS), enviar pesquisas d
 ### Importação e envio de pesquisas
 
 - Importação de planilhas Excel `.xlsx` com dados de OS. O arquivo deve conter as colunas:
+  - `Empresa` na coluna B
   - `Tipo O.S.`
-  - `Nº O.S.`
+  - `Nº O.S.` na coluna D
   - `Data Conclusão`
   - `Modelo`
   - `Pessoa`
   - `E-mail Pessoa`
+- Um usuário MASTER deve configurar o código da empresa em **Configurações** antes da importação. A coluna B de cada linha com Nº O.S. na coluna D deve conter exatamente esse código (inclusive zeros à esquerda; espaços nas extremidades são ignorados). Caso falte o código ou alguma linha seja diferente, toda a planilha é rejeitada antes de importar os registros. Linhas sem Nº O.S., como a linha de total, são ignoradas.
 - Opcionalmente, a coluna `Telefone Celular` com DDD para receber a pesquisa por WhatsApp. Na importação, o sistema remove caracteres de formatação e acrescenta o prefixo brasileiro `55` quando ele não foi informado; números fora do padrão brasileiro são rejeitados.
 - Cada registro importado recebe um token exclusivo e uma data limite para resposta, calculada com o prazo configurado.
 - A tela **Carga** apresenta os registros que ainda aguardam envio e permite disparar as pesquisas por e-mail e, quando habilitado, por WhatsApp.
 - Quando a Evolution API estiver habilitada e configurada, o disparo envia os e-mails na hora e coloca os WhatsApps em uma fila processada em segundo plano (`bin/whatsapp-worker.php`), simulando o ritmo humano: intervalos aleatórios de 30 a 90 s entre mensagens, pausas de 5 a 10 min a cada 8–15 envios, indicador de "digitando" antes de cada mensagem, limite diário (80) e janela de envio (08h–20h, fuso America/Sao_Paulo). Ajuste com as variáveis `WHATSAPP_DELAY_MIN/MAX`, `WHATSAPP_BATCH_MIN/MAX`, `WHATSAPP_BATCH_PAUSE_MIN/MAX`, `WHATSAPP_DAILY_LIMIT`, `WHATSAPP_HOUR_START` e `WHATSAPP_HOUR_END` (segundos/horas inteiras). Fora da janela ou do limite, o disparo avisa e os pendentes ficam para um novo disparo. O status de envio é controlado separadamente por canal; os canais com erro podem ser tentados novamente.
 - Cada mensagem de WhatsApp é gerada a partir de vários modelos, com saudação conforme o horário e o primeiro nome do cliente, e inclui instrução de opt-out. Se o cliente responder `SAIR` (ou `PARAR`, `CANCELAR` etc.), um webhook da Evolution (`POST /webhook/whatsapp?key=<AUTHENTICATION_API_KEY>`, configurado automaticamente ao conectar o WhatsApp) registra o número em `whatsapp_optout`, envia uma confirmação e bloqueia envios futuros, inclusive em novas importações.
 - Os e-mails são enviados individualmente, com nome do cliente, número da OS, prazo e link exclusivo para a pesquisa. A logo configurada também pode aparecer no e-mail.
-- O sistema acompanha separadamente os estados de e-mail (`nao_enviado`, `enviado`, `retornado_erro` ou `cancelado_envio`) e WhatsApp (`nao_enviado`, `enviado`, `retornado_erro`, `nao_disponivel` ou `cancelado_envio`). Em **Carga**, é possível cancelar os canais com status `nao_enviado`; os registros e os demais estados são preservados. Os cancelados não são enviados em disparos posteriores, mas envios já iniciados poderão ser concluídos.
+- O sistema acompanha separadamente os estados de e-mail (`nao_enviado`, `enviado`, `retornado_erro` ou `cancelado_envio`) e WhatsApp (`nao_enviado`, `enviado`, `retornado_erro`, `nao_disponivel` ou `cancelado_envio`). Em **Carga**, é possível cancelar os canais com status `nao_enviado` ou `retornado_erro`; os registros e os demais estados são preservados. Os cancelados não são enviados em disparos posteriores, mas envios já iniciados poderão ser concluídos.
 
 ### Pesquisa pública
 
@@ -47,7 +49,7 @@ Aplicação web em PHP para importar ordens de serviço (OS), enviar pesquisas d
 
 Exibe indicadores do mês atual e do envio:
 
-- total de pesquisas importadas no mês;
+- total de pesquisas importadas no mês e enviadas por e-mail ou WhatsApp, contadas uma vez por pesquisa;
 - pesquisas respondidas no mês;
 - quantidade de e-mails ainda não enviados;
 - média das notas e média das notas das pesquisas classificadas como detratoras.

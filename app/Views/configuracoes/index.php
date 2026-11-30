@@ -27,6 +27,12 @@
                     <input type="hidden" name="csrf_token" value="<?= App\Core\View::escape($csrf_token) ?>">
 
                     <div class="mb-3">
+                        <label for="codigo_empresa" class="form-label">Código da Empresa</label>
+                        <input type="text" class="form-control" id="codigo_empresa" name="codigo_empresa" maxlength="100" value="<?= App\Core\View::escape($config['codigo_empresa'] ?? '') ?>">
+                        <div class="form-text">Obrigatório para importar planilhas. Deve corresponder exatamente à coluna Empresa, inclusive zeros à esquerda.</div>
+                    </div>
+
+                    <div class="mb-3">
                         <label for="logo" class="form-label">Logo</label>
                         <input type="file" class="form-control" id="logo" name="logo" accept=".png,.jpg,.jpeg,.gif,.webp,image/png,image/jpeg,image/gif,image/webp">
                         <div class="form-text">Formatos aceitos: PNG, JPG, GIF e WEBP. Tamanho máximo: 2 MB.</div>

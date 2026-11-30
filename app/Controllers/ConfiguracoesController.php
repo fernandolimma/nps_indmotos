@@ -46,6 +46,10 @@ class ConfiguracoesController extends Controller
         }
 
         try {
+            $codigoEmpresa = trim((string) $this->getPost('codigo_empresa', ''));
+            if (mb_strlen($codigoEmpresa, 'UTF-8') > 100) {
+                throw new \RuntimeException('O código da empresa deve ter no máximo 100 caracteres.');
+            }
             $configAtual = $this->configuracao->get();
             $logoAtual = $configAtual['logo_path'] ?? null;
             $logoPath = $this->processLogoUpload($configAtual['logo_path'] ?? null);
@@ -57,6 +61,7 @@ class ConfiguracoesController extends Controller
                 'smtp_senha' => $this->getPost('smtp_senha'),
                 'email_remetente' => $this->getPost('email_remetente'),
                 'nome_remetente' => $this->getPost('nome_remetente'),
+                'codigo_empresa' => $codigoEmpresa !== '' ? $codigoEmpresa : null,
                 'logo_path' => $logoPath,
                 'dias_validade' => (int)$this->getPost('dias_validade')
             ]);
