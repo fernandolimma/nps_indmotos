@@ -3,6 +3,7 @@
  * @var string $csrf_token
  * @var int $pendentes_email
  * @var int $pendentes_whatsapp
+ * @var int $registros_cancelaveis
  * @var array $registros_nao_enviados
  */
 ?>
@@ -61,16 +62,16 @@
                     </button>
                 <?php endif; ?>
 
-                <?php if ($registros_nao_enviados !== []): ?>
+                <?php if ($registros_cancelaveis > 0): ?>
                     <hr>
                     <form action="<?php echo App\Core\Router::baseUrl('/carga/limpar-pendentes'); ?>" method="POST">
                         <input type="hidden" name="csrf_token" value="<?= App\Core\View::escape($csrf_token) ?>">
                         <button
                             type="submit"
                             class="btn btn-outline-danger w-100"
-                            onclick="return confirm('Deseja realmente limpar os registros importados que ainda não tiveram envio por e-mail nem WhatsApp?')"
+                            onclick="return confirm('Deseja cancelar os envios de e-mail e WhatsApp com status não enviado? Os registros serão preservados e envios já iniciados poderão ser concluídos.')"
                         >
-                            Limpar Dados Importados sem Envio
+                            Cancelar Envios Não Realizados
                         </button>
                     </form>
                 <?php endif; ?>

@@ -52,8 +52,8 @@ CREATE TABLE IF NOT EXISTS clientes_os (
     numero_os VARCHAR(255) NOT NULL,
     data_conclusao DATE,
     status_resposta ENUM('pendente', 'respondido') NOT NULL DEFAULT 'pendente',
-    status_email ENUM('nao_enviado', 'enviado', 'retornado_erro') NOT NULL DEFAULT 'nao_enviado',
-    status_whatsapp ENUM('nao_enviado', 'enviado', 'retornado_erro', 'nao_disponivel') NOT NULL DEFAULT 'nao_disponivel',
+    status_email ENUM('nao_enviado', 'enviado', 'retornado_erro', 'cancelado_envio') NOT NULL DEFAULT 'nao_enviado',
+    status_whatsapp ENUM('nao_enviado', 'enviado', 'retornado_erro', 'nao_disponivel', 'cancelado_envio') NOT NULL DEFAULT 'nao_disponivel',
     token_unico VARCHAR(255) NOT NULL UNIQUE,
     data_limite DATE NOT NULL,
     data_importacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP

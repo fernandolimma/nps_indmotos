@@ -35,6 +35,7 @@ class CargaController extends Controller
             'pendentes_whatsapp' => !empty($this->configuracao->get()['evolution_enabled'])
                 ? $this->clienteOS->countWhatsappPendentes()
                 : 0,
+            'registros_cancelaveis' => $this->clienteOS->countUnsentNotifications(),
             'registros_nao_enviados' => $this->clienteOS->getPendingImportedData()
         ]);
     }
@@ -182,7 +183,8 @@ class CargaController extends Controller
         }
 
         foreach ($clientes as $cliente) {
-            if ($cliente['status_email'] !== 'enviado') {
+            $clienteAtual = $this->clienteOS->findById((int) $cliente['id']);
+            if ($clienteAtual !== null && in_array($clienteAtual['status_email'], ['nao_enviado', 'retornado_erro'], true)) {
                 try {
                     $mail = new PHPMailer(true);
                     
@@ -289,12 +291,12 @@ class CargaController extends Controller
             $this->redirect('/carga');
         }
 
-        $removidos = $this->clienteOS->clearPendingImportedData();
+        $cancelados = $this->clienteOS->cancelUnsentNotifications();
 
-        if ($removidos > 0) {
-            Session::flash('success', "$removidos registros pendentes foram removidos com sucesso.");
+        if ($cancelados > 0) {
+            Session::flash('success', "Envios não realizados cancelados em $cancelados registro(s). Os dados foram preservados.");
         } else {
-            Session::flash('error', 'Nenhum registro pendente foi encontrado para limpeza.');
+            Session::flash('error', 'Nenhum envio com status não enviado foi encontrado para cancelar.');
         }
 
         $this->redirect('/carga');

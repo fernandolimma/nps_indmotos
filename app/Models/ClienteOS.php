@@ -24,8 +24,24 @@ class ClienteOS
 
         if (!$this->db->columnExists('clientes_os', 'status_whatsapp')) {
             $this->db->query(
-                "ALTER TABLE clientes_os ADD COLUMN status_whatsapp ENUM('nao_enviado', 'enviado', 'retornado_erro', 'nao_disponivel') NOT NULL DEFAULT 'nao_disponivel' AFTER status_email"
+                "ALTER TABLE clientes_os ADD COLUMN status_whatsapp ENUM('nao_enviado', 'enviado', 'retornado_erro', 'nao_disponivel', 'cancelado_envio') NOT NULL DEFAULT 'nao_disponivel' AFTER status_email"
             );
+        }
+
+        foreach ([
+            'status_email' => "ENUM('nao_enviado', 'enviado', 'retornado_erro', 'cancelado_envio') NOT NULL DEFAULT 'nao_enviado'",
+            'status_whatsapp' => "ENUM('nao_enviado', 'enviado', 'retornado_erro', 'nao_disponivel', 'cancelado_envio') NOT NULL DEFAULT 'nao_disponivel'"
+        ] as $column => $definition) {
+            $info = $this->db->fetchOne(
+                'SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?',
+                ['clientes_os', $column]
+            );
+            if ($info === null) {
+                throw new \RuntimeException("Coluna clientes_os.$column não encontrada.");
+            }
+            if (!str_contains($info['COLUMN_TYPE'], "'cancelado_envio'")) {
+                $this->db->query("ALTER TABLE clientes_os MODIFY COLUMN $column $definition");
+            }
         }
 
         if (!$this->db->columnExists('clientes_os', 'whatsapp_enviado_em')) {
@@ -123,19 +139,23 @@ class ClienteOS
         );
     }
 
-    public function clearPendingImportedData(): int
+    public function countUnsentNotifications(): int
     {
-        return $this->db->delete(
-            'clientes_os',
-            "status_email <> :status_email_enviado
-             AND status_whatsapp <> :status_whatsapp_enviado
-             AND status_resposta = :status_resposta",
-            [
-                'status_email_enviado' => 'enviado',
-                'status_whatsapp_enviado' => 'enviado',
-                'status_resposta' => 'pendente'
-            ]
+        $result = $this->db->fetchOne(
+            "SELECT COUNT(*) AS total FROM clientes_os
+             WHERE status_email = 'nao_enviado' OR status_whatsapp = 'nao_enviado'"
         );
+        return (int) $result['total'];
+    }
+
+    public function cancelUnsentNotifications(): int
+    {
+        return $this->db->query(
+            "UPDATE clientes_os
+             SET status_email = CASE WHEN status_email = 'nao_enviado' THEN 'cancelado_envio' ELSE status_email END,
+                 status_whatsapp = CASE WHEN status_whatsapp = 'nao_enviado' THEN 'cancelado_envio' ELSE status_whatsapp END
+             WHERE status_email = 'nao_enviado' OR status_whatsapp = 'nao_enviado'"
+        )->rowCount();
     }
 
     public function updateStatusEmail(int $id, string $status): int
