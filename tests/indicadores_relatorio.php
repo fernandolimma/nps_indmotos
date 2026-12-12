@@ -64,11 +64,15 @@ foreach ([
     $db->query('INSERT INTO clientes_os (id, status_email, status_whatsapp, status_resposta, data_importacao) VALUES (?, ?, ?, ?, ?)', $case);
 }
 $pendentes = $clientes->getPendentesRespostaPaginated(1, 1);
-if ($pendentes['total'] !== 2 || $pendentes['pages'] !== 2 || (int) $pendentes['items'][0]['id'] !== 9) {
-    throw new RuntimeException('A lista deve incluir somente pesquisas não respondidas enviadas por ambos os canais.');
+if ($pendentes['total'] !== 1 || $pendentes['pages'] !== 1 || (int) $pendentes['items'][0]['id'] !== 9) {
+    throw new RuntimeException('A lista padrão deve incluir somente pesquisas do mês atual enviadas por ambos os canais.');
 }
 $pendentes = $clientes->getPendentesRespostaPaginated(1, 20, $previousDate, $previousDate);
 if ($pendentes['total'] !== 1 || (int) $pendentes['items'][0]['id'] !== 10) {
     throw new RuntimeException('O filtro de data das pesquisas não respondidas está incorreto.');
+}
+$pendentes = $clientes->getPendentesRespostaPaginated(1, 1, $previousDate, null);
+if ($pendentes['total'] !== 2 || $pendentes['pages'] !== 2 || (int) $pendentes['items'][0]['id'] !== 9) {
+    throw new RuntimeException('O filtro aberto e a paginação das pesquisas não respondidas estão incorretos.');
 }
 echo "Indicadores do relatório: OK\n";

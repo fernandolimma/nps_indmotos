@@ -15,7 +15,9 @@
         <div class="nps-page-header">
             <div>
                 <h2 class="mb-1">Pesquisas não respondidas</h2>
-                <p class="text-muted mb-0">Pesquisas enviadas por e-mail e WhatsApp que ainda aguardam resposta do cliente.</p>
+                <p class="text-muted mb-0">Pesquisas enviadas por e-mail e WhatsApp que ainda aguardam resposta do cliente.
+                    <?= empty($data_inicial) && empty($data_final) ? 'Exibindo importações do mês atual.' : 'Exibindo importações do período filtrado.' ?>
+                </p>
             </div>
             <a href="<?php echo App\Core\Router::baseUrl('/relatorios'); ?>" class="btn btn-outline-secondary">
                 Voltar para relatórios

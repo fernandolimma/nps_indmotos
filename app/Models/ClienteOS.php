@@ -282,37 +282,25 @@ class ClienteOS
     public function getPendentesRespostaPaginated(int $page = 1, int $perPage = 20, ?string $dataInicial = null, ?string $dataFinal = null): array
     {
         $offset = ($page - 1) * $perPage;
-        $where = [
-            "status_resposta = 'pendente'",
-            "status_email = 'enviado'",
-            "status_whatsapp = 'enviado'"
-        ];
-        $params = [];
-
-        if (!empty($dataInicial)) {
-            $where[] = 'DATE(data_importacao) >= ?';
-            $params[] = $dataInicial;
-        }
-
-        if (!empty($dataFinal)) {
-            $where[] = 'DATE(data_importacao) <= ?';
-            $params[] = $dataFinal;
-        }
+        [$where, $params] = $this->filtroPeriodoRelatorio($dataInicial, $dataFinal);
+        $where[] = "c.status_resposta = 'pendente'";
+        $where[] = "c.status_email = 'enviado'";
+        $where[] = "c.status_whatsapp = 'enviado'";
 
         $whereSql = implode(' AND ', $where);
 
         $items = $this->db->fetchAll(
             "SELECT *
-             FROM clientes_os
+             FROM clientes_os c
              WHERE {$whereSql}
-             ORDER BY data_importacao DESC
+             ORDER BY c.data_importacao DESC
              LIMIT ? OFFSET ?",
             array_merge($params, [$perPage, $offset])
         );
 
         $total = $this->db->fetchOne(
             "SELECT COUNT(*) AS total
-             FROM clientes_os
+             FROM clientes_os c
              WHERE {$whereSql}",
             $params
         );

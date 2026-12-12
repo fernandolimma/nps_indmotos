@@ -61,7 +61,8 @@ Exibe indicadores do mês atual e do envio:
 - Lista de pesquisas respondidas, paginada em 20 registros por página. Por padrão, exibe as respostas do mês atual; aceita filtro por data inicial e final.
 - Cartões mostram pesquisas enviadas, respondidas, promotoras (média de notas ≥ 9), neutras (≥ 7 e < 9) e detratoras (< 7). Usam o mesmo filtro de data de importação da lista; pesquisas sem nota não são classificadas, e envios pelos dois canais contam uma vez.
 - Detalhe por registro com os dados do cliente/OS e as respostas dadas a cada pergunta.
-- Listas paginadas de pesquisas ainda não respondidas e enviadas por ambos os canais, e de e-mails com erro no envio, também com filtro de datas.
+- Lista paginada de pesquisas ainda não respondidas e enviadas por ambos os canais: por padrão, exibe importações do mês atual e aceita filtro por data inicial e final.
+- Lista paginada de e-mails com erro no envio, também com filtro de datas.
 
 ### Configurações (MASTER)
 
