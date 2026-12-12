@@ -195,26 +195,8 @@ class ClienteOS
     public function getRespondidasPaginated(int $page = 1, int $perPage = 20, ?string $dataInicial = null, ?string $dataFinal = null): array
     {
         $offset = ($page - 1) * $perPage;
-        $where = ["c.status_resposta = 'respondido'"];
-        $params = [];
-
-        if (!empty($dataInicial)) {
-            $where[] = 'DATE(c.data_importacao) >= ?';
-            $params[] = $dataInicial;
-        }
-
-        if (!empty($dataFinal)) {
-            $where[] = 'DATE(c.data_importacao) <= ?';
-            $params[] = $dataFinal;
-        }
-
-        if (empty($dataInicial) && empty($dataFinal)) {
-            $where[] = 'MONTH(c.data_importacao) = ?';
-            $where[] = 'YEAR(c.data_importacao) = ?';
-            $params[] = date('m');
-            $params[] = date('Y');
-        }
-
+        [$where, $params] = $this->filtroPeriodoRelatorio($dataInicial, $dataFinal);
+        $where[] = "c.status_resposta = 'respondido'";
         $whereSql = implode(' AND ', $where);
 
         $items = $this->db->fetchAll(
@@ -249,10 +231,62 @@ class ClienteOS
         ];
     }
 
+    public function getIndicadoresRelatorio(?string $dataInicial = null, ?string $dataFinal = null): array
+    {
+        [$where, $params] = $this->filtroPeriodoRelatorio($dataInicial, $dataFinal);
+        $whereSql = implode(' AND ', $where);
+        $result = $this->db->fetchOne(
+            "SELECT
+                COUNT(CASE WHEN c.status_email = 'enviado' OR c.status_whatsapp = 'enviado' THEN 1 END) AS enviadas,
+                COUNT(CASE WHEN c.status_resposta = 'respondido' THEN 1 END) AS respondidas,
+                COUNT(CASE WHEN c.status_resposta = 'respondido' AND notas.nota_nps >= 9 THEN 1 END) AS promotoras,
+                COUNT(CASE WHEN c.status_resposta = 'respondido' AND notas.nota_nps >= 7 AND notas.nota_nps < 9 THEN 1 END) AS neutras,
+                COUNT(CASE WHEN c.status_resposta = 'respondido' AND notas.nota_nps < 7 THEN 1 END) AS detratoras
+             FROM clientes_os c
+             LEFT JOIN (
+                SELECT cliente_os_id, ROUND(AVG(nota), 2) AS nota_nps
+                FROM respostas WHERE nota IS NOT NULL GROUP BY cliente_os_id
+             ) notas ON notas.cliente_os_id = c.id
+             WHERE {$whereSql}",
+            $params
+        );
+
+        return array_map('intval', $result);
+    }
+
+    private function filtroPeriodoRelatorio(?string $dataInicial, ?string $dataFinal): array
+    {
+        $where = [];
+        $params = [];
+
+        if (!empty($dataInicial)) {
+            $where[] = 'DATE(c.data_importacao) >= ?';
+            $params[] = $dataInicial;
+        }
+
+        if (!empty($dataFinal)) {
+            $where[] = 'DATE(c.data_importacao) <= ?';
+            $params[] = $dataFinal;
+        }
+
+        if (empty($dataInicial) && empty($dataFinal)) {
+            $where[] = 'MONTH(c.data_importacao) = ?';
+            $where[] = 'YEAR(c.data_importacao) = ?';
+            $params[] = date('m');
+            $params[] = date('Y');
+        }
+
+        return [$where, $params];
+    }
+
     public function getPendentesRespostaPaginated(int $page = 1, int $perPage = 20, ?string $dataInicial = null, ?string $dataFinal = null): array
     {
         $offset = ($page - 1) * $perPage;
-        $where = ["status_resposta = 'pendente'"];
+        $where = [
+            "status_resposta = 'pendente'",
+            "status_email = 'enviado'",
+            "status_whatsapp = 'enviado'"
+        ];
         $params = [];
 
         if (!empty($dataInicial)) {

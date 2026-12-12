@@ -14,8 +14,8 @@
     <div class="col-12">
         <div class="nps-page-header">
             <div>
-                <h2 class="mb-1">E-mails Não Respondidos</h2>
-                <p class="text-muted mb-0">Lista de pesquisas que ainda aguardam resposta do cliente.</p>
+                <h2 class="mb-1">Pesquisas não respondidas</h2>
+                <p class="text-muted mb-0">Pesquisas enviadas por e-mail e WhatsApp que ainda aguardam resposta do cliente.</p>
             </div>
             <a href="<?php echo App\Core\Router::baseUrl('/relatorios'); ?>" class="btn btn-outline-secondary">
                 Voltar para relatórios
@@ -58,6 +58,7 @@
                                 <th>E-mail</th>
                                 <th>Número OS</th>
                                 <th>Status do E-mail</th>
+                                <th>Status do WhatsApp</th>
                                 <th>Data Limite</th>
                                 <th>Data Importação</th>
                             </tr>
@@ -76,6 +77,11 @@
                                             </span>
                                         </td>
                                         <td>
+                                            <span class="badge bg-info text-dark">
+                                                <?= App\Core\View::escape($item['status_whatsapp']) ?>
+                                            </span>
+                                        </td>
+                                        <td>
                                             <?= !empty($item['data_limite']) ? date('d/m/Y', strtotime($item['data_limite'])) : '-' ?>
                                         </td>
                                         <td>
@@ -85,7 +91,7 @@
                                 <?php endforeach; ?>
                             <?php else: ?>
                                 <tr>
-                                    <td colspan="7" class="text-center text-muted py-4">Nenhum e-mail pendente de resposta foi encontrado.</td>
+                                    <td colspan="8" class="text-center text-muted py-4">Nenhuma pesquisa não respondida foi encontrada.</td>
                                 </tr>
                             <?php endif; ?>
                         </tbody>
@@ -131,6 +137,6 @@
 
 <?php
 $content = ob_get_clean();
-$title = 'E-mails Não Respondidos';
+$title = 'Pesquisas não respondidas';
 require __DIR__ . '/../layouts/admin.php';
 ?>

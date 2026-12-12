@@ -27,6 +27,7 @@ class RelatoriosController extends Controller
         $dataFinal = $_GET['data_final'] ?? null;
 
         $dados = $this->clienteOS->getRespondidasPaginated($page, 20, $dataInicial ?: null, $dataFinal ?: null);
+        $dados['indicadores'] = $this->clienteOS->getIndicadoresRelatorio($dataInicial ?: null, $dataFinal ?: null);
         
         View::render('relatorios/index', $dados);
     }

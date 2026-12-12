@@ -6,9 +6,32 @@
  * @var int $current_page
  * @var string|null $data_inicial
  * @var string|null $data_final
+ * @var array $indicadores
  */
 ?>
 <?php ob_start(); ?>
+
+<style>
+    .nps-report-indicator {
+        min-height: 9.5rem;
+        height: 100%;
+        border: 0;
+        border-radius: 1.25rem;
+        box-shadow: 0 0.35rem 1.25rem rgba(32, 54, 74, 0.07);
+    }
+    .nps-report-indicator-label {
+        color: #78838d;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+    .nps-report-indicator-value {
+        color: #203648;
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+</style>
 
 <div class="row mb-4">
     <div class="col-12">
@@ -23,7 +46,7 @@
             </div>
             <div class="d-flex flex-wrap gap-2">
                 <a href="<?php echo App\Core\Router::baseUrl('/relatorios/pendentes'); ?>" class="btn btn-outline-primary">
-                    Ver e-mails pendentes
+                    Ver pesquisas não respondidas
                 </a>
                 <a href="<?php echo App\Core\Router::baseUrl('/relatorios/erros'); ?>" class="btn btn-outline-danger">
                     Ver e-mails com erro
@@ -32,6 +55,27 @@
         </div>
     </div>
 </div>
+
+<section class="mb-4" aria-label="Indicadores de pesquisas">
+    <div class="row g-3">
+        <?php foreach ([
+            ['enviadas', 'Pesquisas enviadas', '#fff1c9'],
+            ['respondidas', 'Pesquisas respondidas', '#d7eafb'],
+            ['promotoras', 'Pesquisas promotoras', '#d4eee8'],
+            ['neutras', 'Pesquisas neutras', '#fff3d4'],
+            ['detratoras', 'Pesquisas detratoras', '#f9deda']
+        ] as [$chave, $rotulo, $cor]): ?>
+            <div class="col-sm-6 col-xl">
+                <article class="card nps-report-indicator" style="background-color: <?= $cor ?>">
+                    <div class="card-body p-4 d-flex flex-column justify-content-between">
+                        <span class="nps-report-indicator-label"><?= $rotulo ?></span>
+                        <span class="nps-report-indicator-value"><?= number_format($indicadores[$chave], 0, ',', '.') ?></span>
+                    </div>
+                </article>
+            </div>
+        <?php endforeach; ?>
+    </div>
+</section>
 
 <div class="row">
     <div class="col-12">
