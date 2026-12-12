@@ -58,6 +58,7 @@
                                 <th>ID</th>
                                 <th>Cliente</th>
                                 <th>E-mail</th>
+                                <th>Telefone (WhatsApp)</th>
                                 <th>Número OS</th>
                                 <th>Status do E-mail</th>
                                 <th>Status do WhatsApp</th>
@@ -72,6 +73,7 @@
                                         <td><?= (int) $item['id'] ?></td>
                                         <td><?= App\Core\View::escape($item['nome_cliente']) ?></td>
                                         <td><?= App\Core\View::escape($item['email_cliente']) ?></td>
+                                        <td><?= App\Core\View::escape((string) ($item['telefone_whatsapp'] ?? '')) ?></td>
                                         <td><?= App\Core\View::escape($item['numero_os']) ?></td>
                                         <td>
                                             <span class="badge <?= $item['status_email'] === 'enviado' ? 'bg-info text-dark' : 'bg-secondary' ?>">
@@ -93,7 +95,7 @@
                                 <?php endforeach; ?>
                             <?php else: ?>
                                 <tr>
-                                    <td colspan="8" class="text-center text-muted py-4">Nenhuma pesquisa não respondida foi encontrada.</td>
+                                    <td colspan="9" class="text-center text-muted py-4">Nenhuma pesquisa não respondida foi encontrada.</td>
                                 </tr>
                             <?php endif; ?>
                         </tbody>
